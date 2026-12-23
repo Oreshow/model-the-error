@@ -1,0 +1,78 @@
+FoamFile
+{
+    version 2.0;
+    format ascii;
+    class dictionary;
+    object snappyHexMeshDict;
+}
+castellatedMesh true;
+snap            true;
+addLayers       @DOLAYERS@;
+
+geometry
+{
+    @STL@.stl { type triSurfaceMesh; name ahmed_body; }
+    refinementBox_1 { type searchableBox; min (-1.0 -1.2 0.0); max ( 8.0  1.2 2.5); }
+    refinementBox_2 { type searchableBox; min (-0.7 -0.9 0.0); max ( 4.0  0.9 1.5); }
+    refinementBox_3 { type searchableBox; min (-0.5 -0.7 0.0); max ( 2.0  0.7 0.8); }
+};
+
+castellatedMeshControls
+{
+    maxLocalCells       @MAXLOCAL@;
+    maxGlobalCells      @MAXGLOBAL@;
+    minRefinementCells  10;
+    maxLoadUnbalance    0.10;
+    nCellsBetweenLevels 3;
+
+    features ( { file "@STL@.eMesh"; level @FEAT@; } );
+
+    refinementSurfaces
+    {
+        ahmed_body
+        {
+            level (@SURFMIN@ @SURFMAX@);
+            patchInfo { type wall; inGroups (ahmed_bodyGroup); }
+        }
+    }
+
+    refinementRegions
+    {
+        ahmed_body      { mode distance; levels ((0.025 @DNEAR@) (0.10 @DFAR@)); }
+        refinementBox_1 { mode inside; levels ((1E15 @BOX1@)); }
+        refinementBox_2 { mode inside; levels ((1E15 @BOX2@)); }
+        refinementBox_3 { mode inside; levels ((1E15 @BOX3@)); }
+    }
+
+    resolveFeatureAngle 30;
+    locationInMesh (3.0001 3.0001 0.43);
+    allowFreeStandingZoneFaces true;
+}
+
+snapControls
+{
+    nSmoothPatch 3; tolerance 2.0; nSolveIter 30; nRelaxIter 5;
+    nFeatureSnapIter 10; implicitFeatureSnap false;
+    explicitFeatureSnap true; multiRegionFeatureSnap false;
+}
+
+addLayersControls
+{
+    layers
+    {
+        lowerWall  { nSurfaceLayers @NLAYGND@; }
+        ahmed_body { nSurfaceLayers @NLAYBODY@; }
+    }
+    relativeSizes true;
+    expansionRatio 1.2;
+    finalLayerThickness 0.5;
+    minThickness 0.05;
+    nGrow 0; featureAngle 60; slipFeatureAngle 30; nRelaxIter 5;
+    nSmoothSurfaceNormals 1; nSmoothNormals 3; nSmoothThickness 10;
+    maxFaceThicknessRatio 0.5; maxThicknessToMedialRatio 0.3;
+    minMedialAxisAngle 90; nBufferCellsNoExtrude 0; nLayerIter 50;
+}
+
+meshQualityControls { #include "meshQualityDict" }
+writeFlags ( );
+mergeTolerance 1e-6;

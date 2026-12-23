@@ -1,0 +1,64 @@
+{
+  "study": "B",
+  "name": "Study B \u2014 steady to transient",
+  "question": "Can the same machinery carry a steady-RANS solve to transient-averaged physics \u2014 the pressure-field analogue of the steady-vs-transient Cl-alpha delta?",
+  "lf": "L3 steady (1,435,968 cells)",
+  "hf": "L2 transient URANS (214,660 cells, pMean over 1.7 s)",
+  "n_modes": 5,
+  "captured_energy": 0.9935713551381233,
+  "singular_values": [
+    5.337365157918426,
+    2.0946197068506756,
+    1.5043466091715385,
+    0.9848909289325606,
+    0.5598917305067916,
+    0.48544359934621584,
+    1.7380917814116042e-15
+  ],
+  "energy": [
+    0.7771336398678078,
+    0.8968220909277828,
+    0.9585579788983098,
+    0.9850197038668537,
+    0.9935713551381233,
+    1.0,
+    1.0
+  ],
+  "train_angles": [
+    0.0,
+    2.5,
+    5.0,
+    7.5,
+    10.0,
+    12.5,
+    15.0
+  ],
+  "map_mean_nn_mm": 1.029445526453124,
+  "lf_wall_s": 2050.0,
+  "hf_wall_s": 2500.0,
+  "speedup": 1.2195121951219512,
+  "holdouts": [
+    {
+      "psi": 6.25,
+      "r2_raw": 0.9657770438334248,
+      "r2_corrected": 0.9999338797970823,
+      "nrmse_raw": 0.022333547451885063,
+      "nrmse_corrected": 0.0009816711776032081,
+      "rmse_raw": 0.06084164933737149,
+      "rmse_corrected": 0.002674294967291356,
+      "max_abs_corrected": 0.06600251244629018,
+      "cut": 0.9560449955512844
+    },
+    {
+      "psi": 8.75,
+      "r2_raw": 0.9637080327580405,
+      "r2_corrected": 0.9995104762182736,
+      "nrmse_raw": 0.022693357390740163,
+      "nrmse_corrected": 0.0026356054400581423,
+      "rmse_raw": 0.06485748799421488,
+      "rmse_corrected": 0.007532545548143904,
+      "max_abs_corrected": 0.18662144343445253,
+      "cut": 0.8838600479128056
+    }
+  ]
+}

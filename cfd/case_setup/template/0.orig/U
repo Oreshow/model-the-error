@@ -1,0 +1,20 @@
+FoamFile
+{
+    version 2.0;
+    format ascii;
+    class volVectorField;
+    object U;
+}
+#include "include/initialConditions"
+dimensions      [0 1 -1 0 0 0 0];
+internalField   uniform $flowVelocity;
+boundaryField
+{
+    #includeEtc "caseDicts/setConstraintTypes"
+    inlet        { type fixedValue; value $internalField; }
+    outlet       { type inletOutlet; inletValue uniform (0 0 0); value $internalField; }
+    frontAndBack { type freestreamVelocity; freestreamValue $internalField; value $internalField; }
+    upperWall    { type slip; }
+    lowerWall    { type fixedValue; value $internalField; }
+    ahmed_bodyGroup { type noSlip; }
+}

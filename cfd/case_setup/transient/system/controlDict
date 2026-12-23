@@ -1,0 +1,64 @@
+FoamFile { version 2.0; format ascii; class dictionary; object controlDict; }
+application     pimpleFoam;
+startFrom       latestTime;
+startTime       0;
+stopAt          endTime;
+endTime         2.0;
+deltaT          1e-4;
+writeControl    runTime;
+writeInterval   0.25;
+purgeWrite      2;
+writeFormat     binary;
+writePrecision  8;
+writeCompression off;
+timeFormat      general;
+timePrecision   10;
+runTimeModifiable true;
+
+// ADAPTIVE TIMESTEPPING -- measured, not assumed (logs/dtbench.csv).
+// From an identical developed field, wall time to reach the same physical time:
+//     fixed dt=1e-4      726.2 s   Cd 0.27419   (baseline)
+//     adaptive maxCo 3   474.0 s   Cd 0.27612   1.53x   +0.70% Cd
+//     adaptive maxCo 5   313.1 s   Cd 0.27781   2.32x   +1.32% Cd
+//     adaptive maxCo 10  232.2 s   Cd 0.28910   3.13x   +5.44% Cd  <- BROKEN
+// maxCo 10 was rejected: Cd drifts +5.4% and the final-sample Cd diverges to
+// 0.368 against a 0.289 mean, i.e. the solution is coming apart rather than
+// converging. maxCo 5 is the practical ceiling.
+// The 2.32x understates the steady-state gain because dt was still ramping
+// (1e-4 -> 2.6e-4) when the benchmark ended.
+adjustTimeStep  yes;
+maxCo           5;
+// Cap dt so it cannot outrun the physics we are trying to resolve: one body
+// flow-through is 26.1 ms, so 1e-3 keeps at least ~26 steps per flow-through
+// even if the CFL limit would allow more.
+maxDeltaT       1e-3;
+
+functions
+{
+    #include "forceCoeffs"
+    fieldAverage
+    {
+        type            fieldAverage;
+        libs            (fieldFunctionObjects);
+        timeStart       0.3;
+        writeControl    writeTime;
+        fields
+        (
+            p { mean on; prime2Mean off; base time; }
+            U { mean on; prime2Mean off; base time; }
+        );
+    }
+    yPlus
+    {
+        type            yPlus;
+        libs            (fieldFunctionObjects);
+        writeControl    writeTime;
+        patches         (ahmed_bodyGroup);
+    }
+    courant
+    {
+        type            CourantNo;
+        libs            (fieldFunctionObjects);
+        writeControl    writeTime;
+    }
+}

@@ -1,0 +1,20 @@
+FoamFile
+{
+    version 2.0;
+    format ascii;
+    class volScalarField;
+    object omega;
+}
+#include "include/initialConditions"
+dimensions      [0 0 -1 0 0 0 0];
+internalField   uniform $turbulentOmega;
+boundaryField
+{
+    #includeEtc "caseDicts/setConstraintTypes"
+    inlet        { type fixedValue; value $internalField; }
+    outlet       { type inletOutlet; inletValue $internalField; value $internalField; }
+    frontAndBack { type inletOutlet; inletValue $internalField; value $internalField; }
+    upperWall    { type slip; }
+    lowerWall    { type omegaWallFunction; value $internalField; }
+    ahmed_bodyGroup { type omegaWallFunction; value $internalField; }
+}

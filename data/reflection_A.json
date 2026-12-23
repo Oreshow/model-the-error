@@ -1,0 +1,13 @@
+{
+ "study": "A",
+ "mirror_match_mm": {
+  "mean": 0.003694853965607713,
+  "max": 0.4794252475166291
+ },
+ "raw": 0.0786975690510102,
+ "delta_extrapolated": 0.09276757174694004,
+ "delta_reflected": 0.01636906857716112,
+ "interp_extrapolated": 0.04879930948401196,
+ "interp_reflected": 0.012345973130950547,
+ "symmetry_floor": 0.0026218649307823178
+}

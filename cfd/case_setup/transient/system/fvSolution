@@ -1,0 +1,58 @@
+FoamFile { version 2.0; format ascii; class dictionary; object fvSolution; }
+solvers
+{
+    // GAMG settings left as measured-best. cacheAgglomeration was benchmarked
+    // (logs/fastbench.csv) and came out 1.7% SLOWER at fixed dt, so it is NOT
+    // enabled: the agglomeration rebuild is cheap relative to the solve here,
+    // and caching costs memory per rank -- which matters now that four jobs
+    // share the machine.
+    p
+    {
+        solver          GAMG;
+        smoother        GaussSeidel;
+        tolerance       1e-6;
+        relTol          0.01;
+    }
+    pFinal          { $p; relTol 0; }
+    // potentialFoam solves for the velocity potential Phi and needs its own
+    // entry. Omitting it aborts with "Entry 'Phi' not found in stream/solvers"
+    // -- and because runtransient.sh only WARNS on a potentialFoam failure,
+    // pimpleFoam then starts from a uniform field and wastes physical time
+    // washing out an initial transient that should never have existed.
+    Phi             { $p; relTol 0; }
+    "(U|k|omega)"
+    {
+        solver          smoothSolver;
+        smoother        symGaussSeidel;
+        tolerance       1e-7;
+        relTol          0.1;
+        nSweeps         1;
+    }
+    "(U|k|omega)Final" { $U; relTol 0; }
+}
+PIMPLE
+{
+    nOuterCorrectors            3;
+    nCorrectors                 1;
+    nNonOrthogonalCorrectors    0;
+    turbOnFinalIterOnly         false;
+}
+relaxationFactors
+{
+    // Under-relax the NON-final outer iterations so the outer loop actually
+    // converges; leave the final iteration at 1 to keep the timestep
+    // time-accurate. All-1 factors made the outer correctors a no-op
+    // (p residual dropped only 1.28x across the loop, measured).
+    fields
+    {
+        p               0.3;
+        pFinal          1;
+    }
+    equations
+    {
+        U               0.7;
+        UFinal          1;
+        "(k|omega)"     0.7;
+        "(k|omega)Final" 1;
+    }
+}
